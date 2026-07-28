@@ -19,8 +19,8 @@
           <!-- Logo 预览 -->
           <div class="relative w-12 h-12 bg-background rounded-lg flex items-center justify-center border border-border overflow-hidden group-hover:border-primary/30 transition-all flex-shrink-0">
             <img
-              v-if="customLogos.has('')"
-              :src="customLogos.get('')"
+              v-if="store.customLogos.has('')"
+              :src="store.customLogos.get('')"
               alt="默认Logo"
               class="max-w-full max-h-full object-contain p-1"
             />
@@ -31,8 +31,8 @@
             </div>
             <!-- 上传成功徽章 -->
             <Transition name="badge">
-              <div v-if="customLogos.has('')" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div v-if="store.customLogos.has('')" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center shadow-md">
+                <svg class="w-2.5 h-2.5 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
@@ -53,9 +53,9 @@
           <!-- 删除按钮 -->
           <Transition name="fade">
             <button
-              v-if="customLogos.has('')"
+              v-if="store.customLogos.has('')"
               @click="removeCustomLogo('')"
-              class="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all flex-shrink-0"
+              class="p-1.5 text-destructive/70 hover:text-destructive hover:bg-destructive/10 rounded-md transition-all flex-shrink-0"
               title="删除自定义Logo"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +77,7 @@
           @click="triggerUpload('')"
           :class="[
             'w-full px-3 py-1.5 text-[11px] font-medium rounded-md transition-all flex items-center justify-center gap-1.5',
-            customLogos.has('')
+            store.customLogos.has('')
               ? 'bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 hover:shadow-sm shadow-primary/10'
               : 'bg-background text-foreground border border-border hover:border-primary hover:text-primary hover:bg-primary/5'
           ]"
@@ -85,7 +85,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          {{ customLogos.has('') ? '更换 Logo' : '上传 Logo' }}
+          {{ store.customLogos.has('') ? '更换 Logo' : '上传 Logo' }}
         </button>
       </div>
 
@@ -111,8 +111,8 @@
             </div>
             <!-- 自定义标记 -->
             <Transition name="badge">
-              <div v-if="customLogos.has(brand)" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div v-if="store.customLogos.has(brand)" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center shadow-md">
+                <svg class="w-2.5 h-2.5 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
@@ -133,9 +133,9 @@
           <!-- 删除按钮 -->
           <Transition name="fade">
             <button
-              v-if="customLogos.has(brand)"
+              v-if="store.customLogos.has(brand)"
               @click="removeCustomLogo(brand)"
-              class="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all flex-shrink-0"
+              class="p-1.5 text-destructive/70 hover:text-destructive hover:bg-destructive/10 rounded-md transition-all flex-shrink-0"
               title="删除自定义Logo"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +157,7 @@
           @click="triggerUpload(brand)"
           :class="[
             'w-full px-3 py-1.5 text-[11px] font-medium rounded-md transition-all flex items-center justify-center gap-1.5',
-            customLogos.has(brand)
+            store.customLogos.has(brand)
               ? 'bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 hover:shadow-sm shadow-primary/10'
               : 'bg-background text-foreground border border-border hover:border-primary hover:text-primary hover:bg-primary/5'
           ]"
@@ -165,7 +165,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          {{ customLogos.has(brand) ? '更换 Logo' : (getLogoUrl(brand) ? '替换 Logo' : '上传 Logo') }}
+          {{ store.customLogos.has(brand) ? '更换 Logo' : (getLogoUrl(brand) ? '替换 Logo' : '上传 Logo') }}
         </button>
       </div>
     </div>
@@ -175,16 +175,18 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { withUploadedLogo, withoutCustomLogo } from '~/utils/customLogos'
+import { useEditorStore } from '~/stores/editor'
+import { asset } from '~/utils/asset'
+
+const store = useEditorStore()
 
 const props = defineProps<{
-  brands: Map<string, number>  // 品牌名 -> 图片数量
-  noBrandCount: number  // 没有品牌信息的图片数量
-  customLogos: Map<string, string>  // 品牌名 -> 自定义Logo的DataURL
+  brands: Map<string, number>
+  noBrandCount: number
 }>()
 
 const emit = defineEmits<{
-  'update:customLogos': [logos: Map<string, string>]
-  'logoUploaded': [brand: string, logos: Map<string, string>]
+  logoUploaded: [brand: string, logos: Map<string, string>]
 }>()
 
 // 文件上传input引用
@@ -222,8 +224,8 @@ async function handleLogoUpload(brand: string, event: Event) {
     const dataUrl = e.target?.result as string
 
     // 更新自定义Logo
-    const newLogos = withUploadedLogo(props.customLogos, brand, dataUrl)
-    emit('update:customLogos', newLogos)
+    const newLogos = withUploadedLogo(store.customLogos, brand, dataUrl)
+    store.setCustomLogos(newLogos)
     emit('logoUploaded', brand, newLogos)  // 发送上传成功事件
 
     // 清空input，允许重复上传同一文件
@@ -234,15 +236,15 @@ async function handleLogoUpload(brand: string, event: Event) {
 
 // 删除自定义Logo
 function removeCustomLogo(brand: string) {
-  const newLogos = withoutCustomLogo(props.customLogos, brand)
-  emit('update:customLogos', newLogos)
+  const newLogos = withoutCustomLogo(store.customLogos, brand)
+  store.setCustomLogos(newLogos)
 }
 
 // 获取Logo URL（优先自定义，其次系统默认）
-function getLogoUrl(brand: string): string | null {
+function getLogoUrl(brand: string): string | undefined {
   // 1. 优先使用自定义Logo
-  if (props.customLogos.has(brand)) {
-    return props.customLogos.get(brand)!
+  if (store.customLogos.has(brand)) {
+    return store.customLogos.get(brand)!
   }
 
   // 2. 使用系统默认Logo（从 public/logos/ 目录）
@@ -269,11 +271,11 @@ function getLogoUrl(brand: string): string | null {
 
   const mappedBrand = brandMap[normalizedBrand]
   if (mappedBrand) {
-    return `/logos/${mappedBrand}.png`
+    return asset(`/logos/${mappedBrand}.png`)
   }
 
   // 3. 尝试使用标准化后的品牌名（小写）
-  return `/logos/${normalizedBrand}.png`
+  return asset(`/logos/${normalizedBrand}.png`)
 }
 </script>
 

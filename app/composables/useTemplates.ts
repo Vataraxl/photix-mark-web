@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import type { TemplateConfig } from '~/lib/templates/types'
 import {
   noProcess,
@@ -10,7 +11,8 @@ import {
   centeredWatermark,
   sidebarWatermark,
   centeredWatermark2,
-  personalText
+  personalText,
+  signature
 } from '~/lib/templates'
 
 /**
@@ -31,7 +33,8 @@ export function useTemplates() {
     centeredWatermark,
     sidebarWatermark,
     centeredWatermark2,
-    personalText
+    personalText,
+    signature
   ])
 
   /**
@@ -57,7 +60,7 @@ export function useTemplates() {
   }
 
   return {
-    templates: readonly(templates),
+    templates: templates,
     selectedTemplate,
     getTemplateById,
     selectTemplate

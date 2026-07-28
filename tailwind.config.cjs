@@ -1,16 +1,9 @@
 /** @type {import('tailwindcss').Config} */
-const animate = require('tailwindcss-animate')
-
-export default {
+module.exports = {
   darkMode: ['class'],
   content: [
-    './app/**/*.{js,vue,ts}',
-    './components/**/*.{js,vue,ts}',
-    './layouts/**/*.vue',
-    './pages/**/*.vue',
-    './plugins/**/*.{js,ts}',
-    './app.vue',
-    './error.vue'
+    './app/**/*.{js,ts,vue}',
+    './index.html'
   ],
   theme: {
     container: {
@@ -54,12 +47,34 @@ export default {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))'
-        }
+        },
+        // Material Design 3 additional tokens
+        surface: 'hsl(var(--md-sys-color-surface))',
+        'on-surface': 'hsl(var(--md-sys-color-on-surface))',
+        'surface-variant': 'hsl(var(--md-sys-color-surface-variant))',
+        'on-surface-variant': 'hsl(var(--md-sys-color-on-surface-variant))',
+        'primary-container': 'hsl(var(--md-sys-color-primary-container))',
+        'on-primary-container': 'hsl(var(--md-sys-color-on-primary-container))',
+        'secondary-container': 'hsl(var(--md-sys-color-secondary-container))',
+        'on-secondary-container': 'hsl(var(--md-sys-color-on-secondary-container))',
+        'error-container': 'hsl(var(--md-sys-color-error-container))',
+        'on-error-container': 'hsl(var(--md-sys-color-on-error-container))',
+        outline: 'hsl(var(--md-sys-color-outline))',
+        'outline-variant': 'hsl(var(--md-sys-color-outline-variant))',
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
+      },
+      boxShadow: {
+        'md-elevation-1': 'var(--md-elevation-1)',
+        'md-elevation-2': 'var(--md-elevation-2)',
+        'md-elevation-3': 'var(--md-elevation-3)',
+        'md-elevation-4': 'var(--md-elevation-4)',
+      },
+      fontFamily: {
+        sans: ['Roboto', 'system-ui', '-apple-system', 'sans-serif'],
       },
       keyframes: {
         'accordion-down': {
@@ -77,5 +92,5 @@ export default {
       }
     }
   },
-  plugins: [animate]
+  plugins: [require('tailwindcss-animate')]
 }

@@ -27,7 +27,7 @@ export abstract class ImageProcessor {
   abstract name: string
 
   /** 处理器类别 */
-  abstract category: 'generator' | 'filter' | 'merger'
+  abstract category: 'generator' | 'filter' | 'merger' | 'modifier'
 
   /**
    * 处理图像

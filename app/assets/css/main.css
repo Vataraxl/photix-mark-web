@@ -2,65 +2,167 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 阿里巴巴普惠体字体 */
+/* Roboto Font */
 @font-face {
-  font-family: 'Alibaba PuHuiTi';
-  src: url('/fonts/AlibabaPuHuiTi-2-45-Light.otf') format('opentype');
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-Light.ttf') format('truetype');
   font-weight: 300;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Alibaba PuHuiTi';
-  src: url('/fonts/AlibabaPuHuiTi-2-85-Bold.otf') format('opentype');
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
 }
 
 @layer base {
   :root {
+    /* === Light Theme — Modern Slate === */
+
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 222 15% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 15% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 38 92% 50%;
+    --popover-foreground: 222 15% 15%;
+
+    --primary: 217 33% 17%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 38 92% 50%;
+
+    --secondary: 217 33% 97%;
+    --secondary-foreground: 222 15% 15%;
+
+    --muted: 217 33% 97%;
+    --muted-foreground: 215 14% 46%;
+
+    --accent: 217 33% 97%;
+    --accent-foreground: 222 15% 15%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 217 33% 17%;
+
     --radius: 0.5rem;
+
+    /* Extra surface tokens */
+    --md-sys-color-primary: 217 33% 17%;
+    --md-sys-color-on-primary: 0 0% 100%;
+    --md-sys-color-primary-container: 214 32% 91%;
+    --md-sys-color-on-primary-container: 217 33% 17%;
+
+    --md-sys-color-secondary: 215 14% 46%;
+    --md-sys-color-on-secondary: 0 0% 100%;
+    --md-sys-color-secondary-container: 217 33% 97%;
+    --md-sys-color-on-secondary-container: 215 14% 46%;
+
+    --md-sys-color-surface: 0 0% 100%;
+    --md-sys-color-on-surface: 222 15% 15%;
+    --md-sys-color-surface-variant: 217 33% 97%;
+    --md-sys-color-on-surface-variant: 215 14% 46%;
+    --md-sys-color-surface-container-low: 214 32% 97%;
+    --md-sys-color-surface-container: 214 32% 93%;
+
+    --md-sys-color-background: 0 0% 100%;
+    --md-sys-color-on-background: 222 15% 15%;
+
+    --md-sys-color-error: 0 72% 51%;
+    --md-sys-color-on-error: 0 0% 100%;
+    --md-sys-color-error-container: 0 93% 94%;
+    --md-sys-color-on-error-container: 0 74% 42%;
+
+    --md-sys-color-outline: 215 14% 70%;
+    --md-sys-color-outline-variant: 214 32% 91%;
+
+    /* Soft modern shadows */
+    --md-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --md-elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --md-elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --md-elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   }
 
   .dark {
-    --background: 220 15% 10%;
-    --foreground: 210 20% 90%;
-    --card: 220 15% 14%;
-    --card-foreground: 210 20% 90%;
-    --popover: 220 15% 10%;
-    --popover-foreground: 210 20% 90%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 220 15% 10%;
-    --secondary: 220 15% 20%;
-    --secondary-foreground: 210 20% 90%;
-    --muted: 220 15% 20%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 220 15% 25%;
-    --accent-foreground: 210 20% 90%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 20% 90%;
-    --border: 220 15% 25%;
-    --input: 220 15% 25%;
-    --ring: 38 92% 50%;
+    /* === Dark Theme — Modern Slate === */
+
+    --background: 222 47% 6%;
+    --foreground: 213 31% 91%;
+    --card: 222 47% 8%;
+    --card-foreground: 213 31% 91%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 213 31% 91%;
+
+    --primary: 214 32% 80%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 217 33% 12%;
+    --secondary-foreground: 213 31% 91%;
+
+    --muted: 217 33% 12%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 33% 12%;
+    --accent-foreground: 213 31% 91%;
+
+    --destructive: 0 63% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 28% 17%;
+    --input: 215 28% 17%;
+    --ring: 214 32% 80%;
+
+    /* Extra surface tokens — dark */
+    --md-sys-color-primary: 214 32% 80%;
+    --md-sys-color-on-primary: 222 47% 11%;
+    --md-sys-color-primary-container: 215 28% 20%;
+    --md-sys-color-on-primary-container: 214 32% 90%;
+
+    --md-sys-color-secondary: 215 20% 65%;
+    --md-sys-color-on-secondary: 222 47% 11%;
+    --md-sys-color-secondary-container: 217 33% 15%;
+    --md-sys-color-on-secondary-container: 215 20% 75%;
+
+    --md-sys-color-surface: 222 47% 6%;
+    --md-sys-color-on-surface: 213 31% 91%;
+    --md-sys-color-surface-variant: 217 33% 12%;
+    --md-sys-color-on-surface-variant: 215 20% 65%;
+    --md-sys-color-surface-container-low: 222 47% 10%;
+    --md-sys-color-surface-container: 215 28% 14%;
+
+    --md-sys-color-background: 222 47% 6%;
+    --md-sys-color-on-background: 213 31% 91%;
+
+    --md-sys-color-error: 0 63% 40%;
+    --md-sys-color-on-error: 0 0% 100%;
+    --md-sys-color-error-container: 0 63% 25%;
+    --md-sys-color-on-error-container: 0 93% 85%;
+
+    --md-sys-color-outline: 215 20% 50%;
+    --md-sys-color-outline-variant: 215 28% 20%;
+
+    --md-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --md-elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+    --md-elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+    --md-elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
   }
 }
 
@@ -69,81 +171,76 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   }
 }
 
-/* 移动端优化样式 */
+/* Card utilities */
+@layer components {
+  .card-surface {
+    @apply bg-card rounded-xl border border-border/60;
+    box-shadow: var(--md-elevation-1);
+  }
+  .card-surface:hover {
+    box-shadow: var(--md-elevation-2);
+  }
+  .card-surface-elevated {
+    @apply bg-card rounded-xl border border-border/60;
+    box-shadow: var(--md-elevation-3);
+  }
+}
+
+/* Mobile utils */
 @layer utilities {
-  /* 隐藏滚动条但保持滚动功能 */
   .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
   .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
+    display: none;
   }
-
-  /* 安全区域底部边距 */
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
-
-  /* 平滑滚动 */
   .smooth-scroll {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* 移动端动画 */
+/* Animations */
 @keyframes slide-up {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
-
 @keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @layer components {
   .animate-slide-up {
     animation: slide-up 0.3s ease-out;
   }
-
   .animate-fade-in {
     animation: fade-in 0.2s ease-out;
   }
-
   .animate-fade-in-up {
     animation: fade-in 0.5s ease-out, slide-up 0.5s ease-out;
   }
 }
 
-/* 优化触摸体验 */
+/* Touch optimization */
 @media (hover: none) and (pointer: coarse) {
-  /* 移动设备上的优化 */
   button, a, [role="button"] {
     -webkit-tap-highlight-color: transparent;
   }
-
   * {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
   }
-
   input, textarea {
     -webkit-user-select: auto;
     user-select: auto;

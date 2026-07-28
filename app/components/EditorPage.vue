@@ -2,17 +2,29 @@
   <div class="h-screen flex flex-col bg-background overflow-hidden">
     <!-- Header - 桌面端 -->
     <header class="bg-background/80 backdrop-blur-xl border-b border-border h-16 flex-shrink-0 items-center px-6 shadow-sm hidden lg:flex">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" @click="$emit('reset')" title="返回首页">
         <div class="w-10 h-10 flex items-center justify-center">
-          <img src="/logo.svg" alt="Photix Mark Logo" class="w-full h-full object-contain" />
+          <img :src="asset('/logo.svg')" alt="Photix Mark Logo" class="w-full h-full object-contain" />
         </div>
         <div>
           <h1 class="font-bold text-lg text-foreground tracking-tight">Photix Mark</h1>
-          <p class="text-xs text-muted-foreground">{{ files.length }} 张图片</p>
+          <p class="text-xs text-muted-foreground">{{ store.uploadedFiles.length }} 张图片</p>
         </div>
       </div>
 
-      <div class="ml-auto">
+      <div class="ml-auto flex items-center gap-3">
+        <button
+          @click="toggleDark"
+          class="p-2 rounded-full bg-surface-variant hover:bg-surface-variant/80 transition-colors"
+          :title="isDark ? '切换到浅色模式' : '切换到深色模式'"
+        >
+          <svg v-if="isDark" class="w-4 h-4 text-on-surface-variant" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg v-else class="w-4 h-4 text-on-surface-variant" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
         <Button @click="$emit('reset')" variant="outline" size="sm">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -34,7 +46,7 @@
       <!-- 应用到全部按钮 -->
       <Button
         @click="applyToAll"
-        :disabled="processing || currentTemplateId === 'noProcess'"
+        :disabled="processing || store.currentTemplateId === 'noProcess'"
         variant="secondary"
         size="sm"
         class="text-xs px-3 py-1.5 rounded-full"
@@ -58,22 +70,23 @@
       <div class="h-full grid grid-cols-12" style="gap: 16px;">
         <!-- Left: Image Carousel (70%) -->
         <div class="col-span-12 lg:col-span-8" style="min-height: 0;">
-          <div class="h-full bg-slate-100 backdrop-blur-xl shadow-lg shadow-primary/5 rounded-lg" style="overflow: hidden; padding: 12px;">
+          <div class="h-full bg-muted backdrop-blur-xl shadow-lg shadow-primary/5 rounded-lg" style="overflow: hidden; padding: 12px;">
             <ClientOnly>
               <ImageCarousel
-                :files="files"
-                :current-index="currentIndex"
-                :processors="currentTemplate.processors"
-                :user-config="currentConfig"
-                :preview-urls="localPreviewUrls"
-                :custom-logos="customLogos"
-                :image-states="localImageStates"
-                :exif-cache="localExifCache"
-                :current-exif="currentExif"
-                @update:current-index="currentIndex = $event"
-                @update:exif-overrides="updateCurrentExifOverrides"
+                :files="store.uploadedFiles"
+                :current-index="store.currentIndex"
+                :processors="effectiveProcessors"
+                :user-config="store.currentConfig"
+                :preview-urls="store.previewUrls"
+                :custom-logos="store.customLogos"
+                :image-states="store.imageStates"
+                :exif-cache="store.exifCache"
+                :current-exif="store.currentExif"
+                :selected-signature="store.selectedSignature"
+                @update:current-index="store.currentIndex = $event"
+                @update:exif-overrides="store.updateCurrentExifOverrides"
                 @append-files="handleAppendFiles"
-                @remove-file="handleRemoveFile"
+                @remove-file="store.removeFile"
               />
             </ClientOnly>
           </div>
@@ -84,45 +97,54 @@
           <div class="h-full overflow-y-auto space-y-4" style="padding-right: 4px;">
           <!-- Template Selection -->
           <Card class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
-            <CardHeader class="border-b bg-slate-100 py-3">
+            <CardHeader class="border-b bg-muted py-3">
               <CardTitle class="text-base">模板选择</CardTitle>
             </CardHeader>
             <CardContent>
               <TemplateSelector
                 :templates="templates"
-                :selected-id="currentTemplateId"
-                @select="handleTemplateSelect"
+                :selected-id="store.currentTemplateId"
+                @select="store.selectTemplate"
               />
             </CardContent>
           </Card>
 
           <!-- Template Configuration -->
-          <Card v-if="currentTemplateId !== 'noProcess'" class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
-            <CardHeader class="border-b bg-slate-100 py-3">
+          <Card v-if="store.currentTemplateId !== 'noProcess'" class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
+            <CardHeader class="border-b bg-muted py-3">
               <CardTitle class="text-base">模板配置</CardTitle>
             </CardHeader>
             <CardContent>
-              <TemplateConfig
+              <TemplateConfigComponent
                 :template="currentTemplate"
-                :exif="currentExif"
-                v-model="currentConfig"
+                :exif="store.currentExif"
+                :has-signature-image="!!store.selectedSignature"
+                v-model="store.currentConfig"
               />
             </CardContent>
           </Card>
 
           <!-- Brand Logo Manager -->
-          <Card v-if="files.length > 0" class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
-            <CardHeader class="border-b bg-slate-100 py-3">
+          <Card v-if="store.uploadedFiles.length > 0" class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
+            <CardHeader class="border-b bg-muted py-3">
               <CardTitle class="text-base">品牌 Logo</CardTitle>
             </CardHeader>
             <CardContent>
               <BrandLogoManager
-                :brands="dynamicBrandStats"
-                :no-brand-count="dynamicNoBrandCount"
-                :custom-logos="customLogos"
-                @update:custom-logos="customLogos = $event"
+                :brands="store.dynamicBrandStats"
+                :no-brand-count="store.dynamicNoBrandCount"
                 @logo-uploaded="handleLogoUploaded"
               />
+            </CardContent>
+          </Card>
+
+          <!-- Signature Manager -->
+          <Card v-if="store.uploadedFiles.length > 0" class="bg-card/80 backdrop-blur-xl shadow-lg shadow-primary/5">
+            <CardHeader class="border-b bg-muted py-3">
+              <CardTitle class="text-base">签名图片</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SignatureUploader />
             </CardContent>
           </Card>
 
@@ -132,7 +154,7 @@
             <div class="space-y-2">
               <Button
                 @click="applyToAll"
-                :disabled="processing || currentTemplateId === 'noProcess'"
+                :disabled="processing || store.currentTemplateId === 'noProcess'"
                 class="w-full"
                 size="lg"
               >
@@ -142,17 +164,7 @@
                 应用到所有图片
               </Button>
 
-              <Button
-                @click="applyToSelected"
-                :disabled="processing || currentTemplateId === 'noProcess'"
-                variant="outline"
-                class="w-full"
-              >
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                应用到部分图片
-              </Button>
+
             </div>
 
             <!-- Download Buttons -->
@@ -192,19 +204,20 @@
         <div class="h-full bg-card/90 backdrop-blur-xl shadow-lg rounded-lg" style="overflow: hidden; padding: 6px;">
           <ClientOnly>
             <ImageCarousel
-              :files="files"
-              :current-index="currentIndex"
-              :processors="currentTemplate.processors"
-              :user-config="currentConfig"
-              :preview-urls="localPreviewUrls"
-              :custom-logos="customLogos"
-              :image-states="localImageStates"
-              :exif-cache="localExifCache"
-              :current-exif="currentExif"
-              @update:current-index="currentIndex = $event"
-              @update:exif-overrides="updateCurrentExifOverrides"
+              :files="store.uploadedFiles"
+              :current-index="store.currentIndex"
+              :processors="effectiveProcessors"
+              :user-config="store.currentConfig"
+              :preview-urls="store.previewUrls"
+              :custom-logos="store.customLogos"
+              :image-states="store.imageStates"
+              :exif-cache="store.exifCache"
+              :current-exif="store.currentExif"
+              :selected-signature="store.selectedSignature"
+              @update:current-index="store.currentIndex = $event"
+              @update:exif-overrides="store.updateCurrentExifOverrides"
               @append-files="handleAppendFiles"
-              @remove-file="handleRemoveFile"
+              @remove-file="store.removeFile"
             />
           </ClientOnly>
         </div>
@@ -218,35 +231,41 @@
           <div v-show="currentMobileTab === 'template'" class="px-3 pt-2 pb-3 space-y-2">
             <TemplateSelector
               :templates="templates"
-              :selected-id="currentTemplateId"
-              @select="handleTemplateSelect"
+              :selected-id="store.currentTemplateId"
+              @select="store.selectTemplate"
             />
 
             <!-- Template Configuration -->
-            <TemplateConfig
-              v-if="currentTemplateId !== 'noProcess'"
+            <TemplateConfigComponent
+              v-if="store.currentTemplateId !== 'noProcess'"
               :template="currentTemplate"
-              :exif="currentExif"
-              v-model="currentConfig"
+              :exif="store.currentExif"
+              v-model="store.currentConfig"
             />
           </div>
 
           <!-- 品牌管理 Tab -->
-          <div v-show="currentMobileTab === 'brand'" class="px-3 pt-2 pb-3">
+          <div v-show="currentMobileTab === 'brand'" class="px-3 pt-2 pb-3 space-y-4">
             <BrandLogoManager
-              :brands="dynamicBrandStats"
-              :no-brand-count="dynamicNoBrandCount"
-              :custom-logos="customLogos"
-              @update:custom-logos="customLogos = $event"
+              :brands="store.dynamicBrandStats"
+              :no-brand-count="store.dynamicNoBrandCount"
+              :custom-logos="store.customLogos"
+              @update:custom-logos="store.setCustomLogos"
               @logo-uploaded="handleLogoUploaded"
             />
+
+            <!-- 签名图片 -->
+            <div class="border-t border-border pt-3">
+              <p class="text-sm font-semibold text-foreground mb-2">签名图片</p>
+              <SignatureUploader />
+            </div>
           </div>
 
           <!-- 应用 Tab -->
           <div v-show="currentMobileTab === 'apply'" class="p-3 space-y-2">
             <Button
               @click="applyToAll"
-              :disabled="processing || currentTemplateId === 'noProcess'"
+              :disabled="processing || store.currentTemplateId === 'noProcess'"
               class="w-full"
               size="lg"
             >
@@ -256,17 +275,7 @@
               应用到所有图片
             </Button>
 
-            <Button
-              @click="applyToSelected"
-              :disabled="processing || currentTemplateId === 'noProcess'"
-              variant="outline"
-              class="w-full"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-              应用到部分图片
-            </Button>
+
           </div>
 
           <!-- 导出 Tab -->
@@ -324,127 +333,63 @@
       :progress="processing ? progress : downloadProgress"
     />
 
-    <!-- Image Selector Modal -->
-    <ImageSelector
-      v-if="showImageSelector"
-      :files="files"
-      @close="showImageSelector = false"
-      @confirm="handleApplyToSelected"
-    />
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, defineComponent } from 'vue'
+import { ref, watch, computed, defineComponent, onMounted } from 'vue'
 import { useTemplates } from '~/composables/useTemplates'
 import { useBatchProcessor } from '~/composables/useBatchProcessor'
 import { useImageProcessor } from '~/composables/useImageProcessor'
 import { useToast } from '~/composables/useToast'
+import { asset } from '~/utils/asset'
 import { useConfirm } from '~/composables/useConfirm'
+import { useExif } from '~/composables/useExif'
+import { useDarkMode } from '~/composables/useDarkMode'
 import { downloadImages } from '~/utils/download'
 import { canvasToBlob } from '~/utils/canvas'
 import { buildCustomLogoConfig } from '~/utils/customLogos'
-import { mergeExifWithOverrides } from '~/lib/editor/exif'
-import type { ImageState } from '~/lib/editor/types'
+import { useEditorStore } from '~/stores/editor'
 import type { TemplateConfig } from '~/lib/templates/types'
+import type { ProcessorStep } from '~/lib/processors/types'
+import type { ResponsiveProcessors } from '~/lib/templates/types'
 import Button from '~/components/ui/Button.vue'
 import Card from '~/components/ui/Card.vue'
 import CardHeader from '~/components/ui/CardHeader.vue'
 import CardTitle from '~/components/ui/CardTitle.vue'
 import CardContent from '~/components/ui/CardContent.vue'
-import ImageSelector from '~/components/ImageSelector.vue'
 import BrandLogoManager from '~/components/BrandLogoManager.vue'
-
-// Props
-interface Props {
-  files: File[]
-  imageStates: Map<File, ImageState>
-  processedCache: Map<File, { canvas: HTMLCanvasElement; blob: Blob }>
-  previewUrls: Map<File, string>
-  exifCache: Map<File, Record<string, any>>
-  brandStats: Map<string, number>
-  noBrandCount: number
-  customLogos: Map<string, string>
-}
-
-const props = defineProps<Props>()
+import SignatureUploader from '~/components/SignatureUploader.vue'
+import ImageCarousel from '~/components/ImageCarousel.vue'
+import ClientOnly from '~/components/ClientOnly.vue'
+import TemplateSelector from '~/components/TemplateSelector.vue'
+import TemplateConfigComponent from '~/components/TemplateConfig.vue'
+import ProcessingProgress from '~/components/ProcessingProgress.vue'
 
 // Emits
 const emit = defineEmits<{
   reset: [force?: boolean]
-  'update:imageStates': [value: Map<File, ImageState>]
-  'update:processedCache': [value: Map<File, { canvas: HTMLCanvasElement; blob: Blob }>]
-  'update:previewUrls': [value: Map<File, string>]
-  'update:customLogos': [value: Map<string, string>]
 }>()
 
-// Toast notifications
-const { success, error: showError } = useToast()
+// Store
+const store = useEditorStore()
+const { isDark, toggle: toggleDark } = useDarkMode()
 
-// Confirm dialog
+// 从缓存恢复设置
+store.restoreFromCache()
+
+// Toast & Confirm
+const { success, error: showError } = useToast()
 const { confirm } = useConfirm()
 
 // 模板管理
 const { templates } = useTemplates()
 const { readExif } = useExif()
 
-const files = ref<File[]>([...props.files])
-const localImageStates = ref(new Map(props.imageStates))
-const localProcessedCache = ref(new Map(props.processedCache))
-const localPreviewUrls = ref(new Map(props.previewUrls))
-const localExifCache = ref(new Map(props.exifCache))
-
-// 当前预览索引
-const currentIndex = ref(0)
-
-// 当前图片的模板ID（用于UI绑定）
-const currentTemplateId = ref('noProcess')
-
-// 当前图片的配置（用于UI绑定）
-const currentConfig = ref<Record<string, any>>({})
-
-// 当前图片的 EXIF（用于显示）
-const currentExif = ref<Record<string, any>>({})
-
-const currentExifOverrides = ref<Record<string, any>>({})
-
-const currentFile = computed(() => files.value[currentIndex.value])
-
-function syncLocalStateFromProps() {
-  files.value = [...props.files]
-  localImageStates.value = new Map(props.imageStates)
-  localProcessedCache.value = new Map(props.processedCache)
-  localPreviewUrls.value = new Map(props.previewUrls)
-  localExifCache.value = new Map(props.exifCache)
-
-  if (files.value.length === 0) {
-    currentIndex.value = 0
-    return
-  }
-
-  if (currentIndex.value >= files.value.length) {
-    currentIndex.value = files.value.length - 1
-  }
-}
-
-function emitImageStates(nextStates: Map<File, ImageState>) {
-  localImageStates.value = nextStates
-  emit('update:imageStates', nextStates)
-}
-
-function emitProcessedCache(nextCache: Map<File, { canvas: HTMLCanvasElement; blob: Blob }>) {
-  localProcessedCache.value = nextCache
-  emit('update:processedCache', nextCache)
-}
-
-function emitPreviewUrls(nextUrls: Map<File, string>) {
-  localPreviewUrls.value = nextUrls
-  emit('update:previewUrls', nextUrls)
-}
-
 // 根据ID获取模板对象
 const currentTemplate = computed<TemplateConfig>(() => {
-  return templates.value.find(t => t.id === currentTemplateId.value) || templates.value[0]
+  return templates.value.find(t => t.id === store.currentTemplateId) || templates.value[0]
 })
 
 // 批量处理
@@ -454,9 +399,6 @@ const { processImage } = useImageProcessor()
 // 下载进度
 const downloading = ref(false)
 const downloadProgress = ref({ current: 0, total: 0, percent: 0 })
-
-// 图片选择对话框
-const showImageSelector = ref(false)
 
 // 移动端 Tab 状态
 const currentMobileTab = ref('template')
@@ -509,282 +451,144 @@ const mobileTabs = [
   }
 ]
 
-watch(() => props.files, syncLocalStateFromProps, { immediate: true })
-watch(() => props.imageStates, (value) => {
-  localImageStates.value = new Map(value)
-}, { deep: true })
-watch(() => props.processedCache, (value) => {
-  localProcessedCache.value = new Map(value)
-}, { deep: true })
-watch(() => props.previewUrls, (value) => {
-  localPreviewUrls.value = new Map(value)
-}, { deep: true })
-watch(() => props.exifCache, (value) => {
-  localExifCache.value = new Map(value)
-}, { deep: true })
-
-// 加载当前图片的状态到UI
-function loadCurrentImageState() {
-  const currentFile = files.value[currentIndex.value]
-  if (!currentFile) return
-
-  const state = localImageStates.value.get(currentFile)
-  if (state) {
-    if (currentTemplateId.value !== state.templateId) {
-      currentTemplateId.value = state.templateId
-    }
-    if (JSON.stringify(currentConfig.value) !== JSON.stringify(state.config)) {
-      currentConfig.value = { ...state.config }
-    }
-    currentExifOverrides.value = { ...(state.exifOverrides || {}) }
-  } else {
-    currentExifOverrides.value = {}
-  }
-
-  currentExif.value = getMergedExifForFile(currentFile)
-}
-
-// 保存当前UI状态到当前图片
-function saveCurrentImageState() {
-  const currentFile = files.value[currentIndex.value]
-  if (!currentFile) return
-
-  const newImageStates = new Map(localImageStates.value)
-  newImageStates.set(currentFile, {
-    templateId: currentTemplateId.value,
-    config: { ...currentConfig.value },
-    exifOverrides: { ...currentExifOverrides.value }
-  })
-  emitImageStates(newImageStates)
-}
-
-function getMergedExifForFile(file: File, overrides?: Record<string, any>): Record<string, any> {
-  const state = localImageStates.value.get(file)
-  const baseExif = localExifCache.value.get(file)
-  return mergeExifWithOverrides(baseExif, overrides ?? state?.exifOverrides)
-}
-
-function getEffectiveImageState(file: File): ImageState | undefined {
-  const state = localImageStates.value.get(file)
-
-  if (file === currentFile.value) {
-    return {
-      templateId: currentTemplateId.value,
-      config: { ...currentConfig.value },
-      exifOverrides: { ...currentExifOverrides.value }
-    }
-  }
-
-  return state
-}
-
-function getConfigWithCustomLogo(file: File, config: Record<string, any>) {
-  const exif = getMergedExifForFile(file)
-  const brand = exif.Make?.trim()
-
-  return {
-    ...config,
-    ...buildCustomLogoConfig(brand, props.customLogos)
-  }
-}
-
-function updateCurrentExifOverrides(overrides: Record<string, any>) {
-  currentExifOverrides.value = { ...overrides }
-  currentExif.value = getMergedExifForFile(files.value[currentIndex.value], overrides)
-
-  const currentFile = files.value[currentIndex.value]
-  if (currentFile) {
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
-    newProcessedCache.delete(currentFile)
-    newPreviewUrls.delete(currentFile)
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
-  }
-
-  saveCurrentImageState()
-}
-
 // 监听索引变化
-watch(currentIndex, () => {
-  loadCurrentImageState()
+watch(() => store.currentIndex, () => {
+  store.loadCurrentImageState()
 })
 
-watch(files, () => {
-  if (files.value.length === 0) return
-  loadCurrentImageState()
-})
-
+// 监听 exif 变化
 watch(
+  () => store.currentFile ? store.exifCache.get(store.currentFile) : null,
   () => {
-    const currentFile = files.value[currentIndex.value]
-    return currentFile ? localExifCache.value.get(currentFile) : null
-  },
-  () => {
-    const currentFile = files.value[currentIndex.value]
-    if (!currentFile) return
-    currentExif.value = getMergedExifForFile(currentFile, currentExifOverrides.value)
+    const file = store.currentFile
+    if (!file) return
+    store.currentExif = store.getMergedExifForFile(file, store.currentExifOverrides)
   },
   { deep: true }
 )
 
-// 监听模板选择变化
-watch(currentTemplateId, () => {
-  const currentFile = files.value[currentIndex.value]
-  if (currentFile) {
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
-    newProcessedCache.delete(currentFile)
-    newPreviewUrls.delete(currentFile)
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
+// 监听模板选择变化 - 清除缓存
+watch(() => store.currentTemplateId, () => {
+  const file = store.currentFile
+  if (file) {
+    const newProcessed = new Map(store.processedCache)
+    const newPreview = new Map(store.previewUrls)
+    newProcessed.delete(file)
+    newPreview.delete(file)
+    store.setProcessedCache(newProcessed)
+    store.setPreviewUrls(newPreview)
   }
-  saveCurrentImageState()
+  store.saveCurrentImageState()
 })
 
-// 监听配置变化
-watch(currentConfig, () => {
-  const currentFile = files.value[currentIndex.value]
-  if (currentFile) {
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
-    newProcessedCache.delete(currentFile)
-    newPreviewUrls.delete(currentFile)
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
+// 监听配置变化 - 清除缓存并同步到相同模板的其他图片
+watch(() => store.currentConfig, () => {
+  const file = store.currentFile
+  if (file) {
+    const newProcessed = new Map(store.processedCache)
+    const newPreview = new Map(store.previewUrls)
+    newProcessed.delete(file)
+    newPreview.delete(file)
+    store.setProcessedCache(newProcessed)
+    store.setPreviewUrls(newPreview)
   }
-  saveCurrentImageState()
-
-  // 同步配置到所有使用相同模板的其他图片
-  const currentTemplateIdValue = currentTemplateId.value
-  const newImageStates = new Map(localImageStates.value)
-  const newProcessedCache = new Map(localProcessedCache.value)
-  const newPreviewUrls = new Map(localPreviewUrls.value)
-
-  files.value.forEach(file => {
-    if (file === currentFile) return
-
-    const state = newImageStates.get(file)
-    if (state && state.templateId === currentTemplateIdValue) {
-      newImageStates.set(file, {
-        templateId: state.templateId,
-        config: { ...currentConfig.value },
-        exifOverrides: { ...(state.exifOverrides || {}) }
-      })
-      newProcessedCache.delete(file)
-      newPreviewUrls.delete(file)
-    }
-  })
-
-  emitImageStates(newImageStates)
-  emitProcessedCache(newProcessedCache)
-  emitPreviewUrls(newPreviewUrls)
+  store.saveCurrentImageState()
+  store.syncConfigToSameTemplate()
 }, { deep: true })
 
-// 监听自定义Logo变化
-const customLogos = computed({
-  get: () => props.customLogos,
-  set: (value) => emit('update:customLogos', value)
-})
+// 监听签名选择变化
+watch(() => store.selectedSignature, (value) => {
+  const file = store.currentFile
+  if (file) {
+    const newProcessed = new Map(store.processedCache)
+    const newPreview = new Map(store.previewUrls)
+    newProcessed.delete(file)
+    newPreview.delete(file)
+    store.setProcessedCache(newProcessed)
+    store.setPreviewUrls(newPreview)
+  }
 
-const dynamicBrandStats = computed(() => {
-  const stats = new Map<string, number>()
-
-  for (const file of files.value) {
-    const exif = getMergedExifForFile(file)
-    const brand = exif.Make?.trim()
-    if (brand) {
-      stats.set(brand, (stats.get(brand) || 0) + 1)
+  // 自动启用签名
+  if (value && store.currentConfig.signatureEnabled === false) {
+    store.currentConfig = {
+      ...store.currentConfig,
+      signatureEnabled: true
     }
   }
 
-  return stats
+  store.saveCurrentImageState()
 })
 
-const dynamicNoBrandCount = computed(() => {
-  let count = 0
+// 获取有效处理器（附加签名处理器）
+function getEffectiveProcessors(template: TemplateConfig): ProcessorStep[] | ResponsiveProcessors {
+  const baseProcessors = template.processors
 
-  for (const file of files.value) {
-    const exif = getMergedExifForFile(file)
-    if (!exif.Make?.trim()) {
-      count++
-    }
+  if (!store.selectedSignature) return baseProcessors
+  if (store.currentConfig.signatureEnabled === false) return baseProcessors
+
+  const hasSig = (procs: ProcessorStep[]) => procs.some(p => p.processor_name === 'signature_overlay')
+
+  const sigStep: ProcessorStep = {
+    processor_name: 'signature_overlay',
+    signaturePosition: store.currentConfig.signaturePosition,
+    signatureSize: store.currentConfig.signatureSize,
+    signatureOpacity: store.currentConfig.signatureOpacity,
+    signatureMargin: store.currentConfig.signatureMargin,
+    signatureRotation: store.currentConfig.signatureRotation
   }
 
-  return count
-})
+  if (Array.isArray(baseProcessors)) {
+    return hasSig(baseProcessors) ? baseProcessors : [...baseProcessors, sigStep]
+  }
 
-// 处理模板选择
-function handleTemplateSelect(id: string) {
-  currentTemplateId.value = id
-  currentConfig.value = {}
+  return {
+    landscape: hasSig(baseProcessors.landscape) ? baseProcessors.landscape : [...baseProcessors.landscape, sigStep],
+    portrait: hasSig(baseProcessors.portrait) ? baseProcessors.portrait : [...baseProcessors.portrait, sigStep],
+    square: baseProcessors.square
+      ? (hasSig(baseProcessors.square) ? baseProcessors.square : [...baseProcessors.square, sigStep])
+      : undefined
+  }
 }
 
+const effectiveProcessors = computed(() => getEffectiveProcessors(currentTemplate.value))
+
+// 获取带有签名图片的配置
+function getConfigWithSignature(file: File, config: Record<string, any>) {
+  const baseConfig = getConfigWithCustomLogo(file, config)
+  if (store.selectedSignature && store.currentConfig.signatureEnabled !== false) {
+    return {
+      ...baseConfig,
+      signatureImage: store.selectedSignature
+    }
+  }
+  return baseConfig
+}
+
+function getConfigWithCustomLogo(file: File, config: Record<string, any>) {
+  const exif = store.getMergedExifForFile(file)
+  const brand = exif?.Make?.trim()
+  return {
+    ...config,
+    ...buildCustomLogoConfig(brand, store.customLogos)
+  }
+}
+
+// 处理追加文件
 async function handleAppendFiles(newFiles: File[]) {
   if (newFiles.length === 0) return
 
-  const nextImageStates = new Map(localImageStates.value)
-  const nextExifCache = new Map(localExifCache.value)
-
-  for (const file of newFiles) {
-    nextImageStates.set(file, {
-      templateId: 'noProcess',
-      config: {},
-      exifOverrides: {}
-    })
-  }
-
-  files.value = [...files.value, ...newFiles]
-  emitImageStates(nextImageStates)
-
+  const exifDataList: { file: File; exif: Record<string, any> }[] = []
   for (const file of newFiles) {
     try {
       const exif = await readExif(file)
-      nextExifCache.set(file, exif)
+      exifDataList.push({ file, exif })
     } catch (error) {
       console.error('Failed to read EXIF for appended file:', error)
-      nextExifCache.set(file, {})
+      exifDataList.push({ file, exif: {} })
     }
   }
 
-  localExifCache.value = nextExifCache
-  emitImageStates(nextImageStates)
-}
-
-function handleRemoveFile(index: number) {
-  const fileToRemove = files.value[index]
-  if (!fileToRemove) return
-
-  const previousIndex = currentIndex.value
-  const nextFiles = files.value.filter((_, fileIndex) => fileIndex !== index)
-  const nextImageStates = new Map(localImageStates.value)
-  const nextProcessedCache = new Map(localProcessedCache.value)
-  const nextPreviewUrls = new Map(localPreviewUrls.value)
-  const nextExifCache = new Map(localExifCache.value)
-
-  nextImageStates.delete(fileToRemove)
-  nextProcessedCache.delete(fileToRemove)
-  nextPreviewUrls.delete(fileToRemove)
-  nextExifCache.delete(fileToRemove)
-
-  files.value = nextFiles
-  localExifCache.value = nextExifCache
-  emitImageStates(nextImageStates)
-  emitProcessedCache(nextProcessedCache)
-  emitPreviewUrls(nextPreviewUrls)
-
-  if (nextFiles.length === 0) {
-    emit('reset', true)
-    return
-  }
-
-  if (index < previousIndex) {
-    currentIndex.value = previousIndex - 1
-  } else if (index === previousIndex) {
-    currentIndex.value = Math.min(index, nextFiles.length - 1)
-  }
-
-  loadCurrentImageState()
+  store.appendFiles(newFiles, exifDataList)
 }
 
 // 处理Logo上传成功
@@ -792,40 +596,19 @@ async function handleLogoUploaded(brand: string, updatedLogos: Map<string, strin
   const brandName = brand || '无品牌'
   const filesToReprocess: File[] = []
 
-  console.log('[EditorPage] logoUploaded event received', {
-    brand,
-    updatedLogoKeys: Array.from(updatedLogos.keys()),
-    fileCount: files.value.length
-  })
-
-  for (const file of files.value) {
-    const state = getEffectiveImageState(file)
-    const exif = getMergedExifForFile(file)
+  for (const file of store.uploadedFiles) {
+    const state = store.getEffectiveImageState(file)
+    const exif = store.getMergedExifForFile(file)
     const fileBrand = exif?.Make?.trim()
 
-    if (!state || state.templateId === 'noProcess') {
-      continue
-    }
+    if (!state || state.templateId === 'noProcess') continue
 
     if (brand === '') {
-      if (!fileBrand) {
-        filesToReprocess.push(file)
-      }
+      if (!fileBrand) filesToReprocess.push(file)
     } else {
-      if (fileBrand === brand) {
-        filesToReprocess.push(file)
-      }
+      if (fileBrand === brand) filesToReprocess.push(file)
     }
   }
-
-  console.log('[EditorPage] files matched for reprocess', filesToReprocess.map(file => {
-    const exif = getMergedExifForFile(file)
-    return {
-      name: file.name,
-      exifBrand: exif?.Make?.trim(),
-      templateId: getEffectiveImageState(file)?.templateId
-    }
-  }))
 
   if (filesToReprocess.length === 0) {
     success(`${brandName} Logo 已更新`)
@@ -836,47 +619,40 @@ async function handleLogoUploaded(brand: string, updatedLogos: Map<string, strin
 
   try {
     let processedCount = 0
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
+    const newProcessedCache = new Map(store.processedCache)
+    const newPreviewUrls = new Map(store.previewUrls)
 
     for (const file of filesToReprocess) {
-      const state = getEffectiveImageState(file)
+      const state = store.getEffectiveImageState(file)
       if (!state) continue
 
       const template = templates.value.find(t => t.id === state.templateId)
       if (!template) continue
 
-      const exif = getMergedExifForFile(file)
+      const exif = store.getMergedExifForFile(file)
       const fileBrand = exif?.Make?.trim()
       const configWithLogo = {
         ...state.config,
-        ...buildCustomLogoConfig(fileBrand, updatedLogos)
+        ...buildCustomLogoConfig(fileBrand, updatedLogos),
+        ...(store.selectedSignature && store.currentConfig.signatureEnabled !== false
+          ? { signatureImage: store.selectedSignature }
+          : {})
       }
 
-      console.log('[EditorPage] reprocessing file with logo config', {
-        file: file.name,
-        fileBrand,
-        customLogoUrl: configWithLogo.customLogoUrl?.slice?.(0, 48),
-        customDefaultLogoUrl: configWithLogo.customDefaultLogoUrl?.slice?.(0, 48)
-      })
-
       try {
-        const canvas = await processImage(file, template.processors, configWithLogo, state.exifOverrides)
+        const canvas = await processImage(file, getEffectiveProcessors(template) as any, configWithLogo, state.exifOverrides)
         const blob = await canvasToBlob(canvas)
-
         newProcessedCache.set(file, { canvas, blob })
         const previewUrl = canvas.toDataURL('image/jpeg', 0.8)
         newPreviewUrls.set(file, previewUrl)
-
         processedCount++
       } catch (error) {
         console.error(`Failed to reprocess ${file.name}:`, error)
       }
     }
 
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
-
+    store.setProcessedCache(newProcessedCache)
+    store.setPreviewUrls(newPreviewUrls)
     success(`${brandName} Logo 已应用到 ${processedCount} 张图片`)
   } catch (error) {
     console.error('Reprocess error:', error)
@@ -888,141 +664,56 @@ async function handleLogoUploaded(brand: string, updatedLogos: Map<string, strin
 async function applyToAll() {
   const confirmed = await confirm({
     title: '应用到全部图片',
-    message: `确定要将当前模板应用到全部 ${files.value.length} 张图片吗？`,
+    message: `确定要将当前模板应用到全部 ${store.uploadedFiles.length} 张图片吗？`,
     confirmText: '应用',
     cancelText: '取消'
   })
 
   if (!confirmed) return
 
-  const newImageStates = new Map(localImageStates.value)
-  files.value.forEach(file => {
-    const state = getEffectiveImageState(file)
+  const newImageStates = new Map(store.imageStates)
+  store.uploadedFiles.forEach(file => {
+    const state = store.getEffectiveImageState(file)
     newImageStates.set(file, {
-      templateId: currentTemplateId.value,
-      config: { ...currentConfig.value },
+      templateId: store.currentTemplateId,
+      config: { ...store.currentConfig },
       exifOverrides: { ...(state?.exifOverrides || {}) }
     })
   })
-  emitImageStates(newImageStates)
+  store.setImageStates(newImageStates)
 
-  if (currentTemplateId.value === 'noProcess') {
-    emitProcessedCache(new Map())
-    emitPreviewUrls(new Map())
+  if (store.currentTemplateId === 'noProcess') {
+    store.setProcessedCache(new Map())
+    store.setPreviewUrls(new Map())
     success('已应用到所有图片！')
     return
   }
 
   try {
     const results = await processBatch(
-      files.value,
-      currentTemplate.value.processors,
-      currentConfig.value,
+      store.uploadedFiles,
+      getEffectiveProcessors(currentTemplate.value) as any,
+      store.currentConfig,
       (file) => {
         return {
-          config: getConfigWithCustomLogo(file, currentConfig.value),
-          exifOverride: getEffectiveImageState(file)?.exifOverrides
+          config: getConfigWithSignature(file, store.currentConfig),
+          exifOverride: store.getEffectiveImageState(file)?.exifOverrides
         }
       }
     )
 
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
+    const newProcessedCache = new Map(store.processedCache)
+    const newPreviewUrls = new Map(store.previewUrls)
 
     results.forEach(result => {
-      newProcessedCache.set(result.file, {
-        canvas: result.canvas,
-        blob: result.blob
-      })
-
+      newProcessedCache.set(result.file, { canvas: result.canvas, blob: result.blob })
       const previewUrl = result.canvas.toDataURL('image/jpeg', 0.8)
       newPreviewUrls.set(result.file, previewUrl)
     })
 
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
-
+    store.setProcessedCache(newProcessedCache)
+    store.setPreviewUrls(newPreviewUrls)
     success('处理完成！所有图片已应用模板。')
-  } catch (error) {
-    console.error('Processing error:', error)
-    showError('处理失败，请重试')
-  }
-}
-
-// 应用到部分图片
-function applyToSelected() {
-  showImageSelector.value = true
-}
-
-// 处理选中的图片
-async function handleApplyToSelected(selectedFiles: File[]) {
-  showImageSelector.value = false
-
-  if (selectedFiles.length === 0) return
-
-  const confirmed = await confirm({
-    title: '应用到选中图片',
-    message: `确定要将当前模板应用到选中的 ${selectedFiles.length} 张图片吗？`,
-    confirmText: '应用',
-    cancelText: '取消'
-  })
-
-  if (!confirmed) return
-
-  const newImageStates = new Map(localImageStates.value)
-  selectedFiles.forEach(file => {
-    const state = getEffectiveImageState(file)
-    newImageStates.set(file, {
-      templateId: currentTemplateId.value,
-      config: { ...currentConfig.value },
-      exifOverrides: { ...(state?.exifOverrides || {}) }
-    })
-  })
-  emitImageStates(newImageStates)
-
-  if (currentTemplateId.value === 'noProcess') {
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
-    selectedFiles.forEach(file => {
-      newProcessedCache.delete(file)
-      newPreviewUrls.delete(file)
-    })
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
-    success('已应用到选中的图片！')
-    return
-  }
-
-  try {
-    const results = await processBatch(
-      selectedFiles,
-      currentTemplate.value.processors,
-      currentConfig.value,
-      (file) => {
-        return {
-          config: getConfigWithCustomLogo(file, currentConfig.value),
-          exifOverride: getEffectiveImageState(file)?.exifOverrides
-        }
-      }
-    )
-
-    const newProcessedCache = new Map(localProcessedCache.value)
-    const newPreviewUrls = new Map(localPreviewUrls.value)
-
-    results.forEach(result => {
-      newProcessedCache.set(result.file, {
-        canvas: result.canvas,
-        blob: result.blob
-      })
-
-      const previewUrl = result.canvas.toDataURL('image/jpeg', 0.8)
-      newPreviewUrls.set(result.file, previewUrl)
-    })
-
-    emitProcessedCache(newProcessedCache)
-    emitPreviewUrls(newPreviewUrls)
-
-    success(`处理完成！已应用到 ${selectedFiles.length} 张图片。`)
   } catch (error) {
     console.error('Processing error:', error)
     showError('处理失败，请重试')
@@ -1032,40 +723,35 @@ async function handleApplyToSelected(selectedFiles: File[]) {
 // 下载当前图片
 async function downloadCurrent() {
   try {
-    const activeFile = currentFile.value
+    const activeFile = store.currentFile
     if (!activeFile) return
-    const state = getEffectiveImageState(activeFile)
+    const state = store.getEffectiveImageState(activeFile)
     if (!state) return
 
     let blob: Blob
+    const cached = store.processedCache.get(activeFile)
 
-    const cached = activeFile === currentFile.value ? undefined : localProcessedCache.value.get(activeFile)
     if (cached) {
       blob = cached.blob
     } else {
       const template = templates.value.find(t => t.id === state.templateId)
       if (!template) return
 
-      const configWithLogo = getConfigWithCustomLogo(activeFile, state.config)
-
+      const configWithLogo = getConfigWithSignature(activeFile, state.config)
       const canvas = await processImage(
         activeFile,
-        template.processors,
+        getEffectiveProcessors(template) as any,
         configWithLogo,
         state.exifOverrides
       )
       blob = await canvasToBlob(canvas)
 
-      const newProcessedCache = new Map(localProcessedCache.value)
+      const newProcessedCache = new Map(store.processedCache)
       newProcessedCache.set(activeFile, { canvas, blob })
-      emitProcessedCache(newProcessedCache)
+      store.setProcessedCache(newProcessedCache)
     }
 
-    await downloadImages([{
-      blob,
-      name: activeFile.name
-    }])
-
+    await downloadImages([{ blob, name: activeFile.name }])
     success('导出成功！')
   } catch (error) {
     console.error('Download error:', error)
@@ -1075,7 +761,7 @@ async function downloadCurrent() {
 
 // 下载全部图片
 async function downloadAll() {
-  if (files.value.length === 0) return
+  if (store.uploadedFiles.length === 0) return
 
   try {
     downloading.value = true
@@ -1083,18 +769,17 @@ async function downloadAll() {
     let skippedCount = 0
     let processedCount = 0
 
-    const totalToProcess = files.value.filter(file => {
-      const state = localImageStates.value.get(file)
+    const totalToProcess = store.uploadedFiles.filter(file => {
+      const state = store.imageStates.get(file)
       return state && state.templateId !== 'noProcess'
     }).length
 
     downloadProgress.value = { current: 0, total: totalToProcess, percent: 0 }
+    const newProcessedCache = new Map(store.processedCache)
 
-    const newProcessedCache = new Map(localProcessedCache.value)
-
-    for (let i = 0; i < files.value.length; i++) {
-      const file = files.value[i]
-      const state = getEffectiveImageState(file)
+    for (let i = 0; i < store.uploadedFiles.length; i++) {
+      const file = store.uploadedFiles[i]
+      const state = store.getEffectiveImageState(file)
       if (!state) continue
 
       if (state.templateId === 'noProcess') {
@@ -1103,24 +788,22 @@ async function downloadAll() {
       }
 
       let blob: Blob
+      const cached = newProcessedCache.get(file)
 
-      const cached = file === currentFile.value ? undefined : newProcessedCache.get(file)
       if (cached) {
         blob = cached.blob
       } else {
         const template = templates.value.find(t => t.id === state.templateId)
         if (!template) continue
 
-        const configWithLogo = getConfigWithCustomLogo(file, state.config)
-
+        const configWithLogo = getConfigWithSignature(file, state.config)
         const canvas = await processImage(
           file,
-          template.processors,
+          getEffectiveProcessors(template) as any,
           configWithLogo,
           state.exifOverrides
         )
         blob = await canvasToBlob(canvas)
-
         newProcessedCache.set(file, { canvas, blob })
       }
 
@@ -1134,7 +817,7 @@ async function downloadAll() {
       }
     }
 
-    emitProcessedCache(newProcessedCache)
+    store.setProcessedCache(newProcessedCache)
 
     if (results.length === 0) {
       showError('没有已处理的图片可以导出')
@@ -1158,6 +841,6 @@ async function downloadAll() {
 
 // 初始化时加载第一张图片的状态
 onMounted(() => {
-  loadCurrentImageState()
+  store.loadCurrentImageState()
 })
 </script>

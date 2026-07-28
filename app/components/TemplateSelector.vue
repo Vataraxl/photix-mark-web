@@ -14,7 +14,7 @@
         ]"
       >
         <!-- 图片预览 -->
-        <div v-if="getTemplateImage(template.id)" class="relative bg-secondary leading-[0]">
+        <div v-if="getTemplateImage(template.id)" class="relative bg-muted leading-[0]">
           <img
             :src="getTemplateImage(template.id)"
             :alt="template.name"
@@ -34,7 +34,7 @@
         </div>
 
         <!-- 不处理选项 -->
-        <div v-else class="bg-secondary flex flex-col items-center justify-center aspect-[3/2]">
+        <div v-else class="bg-muted flex flex-col items-center justify-center aspect-[3/2]">
           <svg class="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
           </svg>
@@ -63,7 +63,7 @@
           style="width: 90px;"
         >
           <!-- 图片预览 -->
-          <div v-if="getTemplateImage(template.id)" class="relative bg-secondary leading-[0]">
+          <div v-if="getTemplateImage(template.id)" class="relative bg-muted leading-[0]">
             <img
               :src="getTemplateImage(template.id)"
               :alt="template.name"
@@ -81,7 +81,7 @@
           </div>
 
           <!-- 不处理选项 -->
-          <div v-else class="bg-secondary flex flex-col items-center justify-center aspect-[3/2]">
+          <div v-else class="bg-muted flex flex-col items-center justify-center aspect-[3/2]">
             <svg class="w-6 h-6 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
             </svg>
@@ -95,29 +95,13 @@
       </div>
     </div>
 
-    <div class="mt-2 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-[11px] leading-5 text-muted-foreground sm:text-xs">
-      想要更多模板？有BUG？可以到
-      <a
-        href="https://github.com/LeoonLiang/photix-mark-web/issues/4"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-primary underline-offset-2 hover:underline"
-      >
-        这里贴图反馈
-      </a>
-      ，也可以发邮件给我
-      <a
-        href="mailto:dsleoon@gmail.com"
-        class="font-medium text-primary underline-offset-2 hover:underline"
-      >
-        dsleoon@gmail.com
-      </a>
-    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
 import type { TemplateConfig } from '~/lib/templates/types'
+import { asset } from '~/utils/asset'
 
 defineProps<{
   templates: TemplateConfig[]
@@ -130,19 +114,19 @@ defineEmits<{
 
 // 模板图片映射
 const templateImages: Record<string, string> = {
-  'standard1': '/demo/4_标准水印.JPG',
-  'standard2': '/demo/3_标准水印2.JPG',
-  'logoCentered': '/demo/2_logo居中.JPG',
-  'blurBackground': '/demo/1_背景模糊.JPG',
-  'nikonBlur': '/demo/6_尼康专用背景模糊.JPG',
-  'folderNameParams': '/demo/5_时间戳参数.JPG',
-  'centeredWatermark': '/demo/8_居中样式.JPG',
-  'centeredWatermark2': '/demo/7_居中样式2.JPG',
-  'sidebarWatermark': '/demo/9_侧边栏样式.JPG',
-  'personalText': '/demo/10_个性文字.jpg',
+  'standard1': asset('/demo/4_标准水印.JPG'),
+  'standard2': asset('/demo/3_标准水印2.JPG'),
+  'logoCentered': asset('/demo/2_logo居中.JPG'),
+  'blurBackground': asset('/demo/1_背景模糊.JPG'),
+  'nikonBlur': asset('/demo/6_尼康专用背景模糊.JPG'),
+  'folderNameParams': asset('/demo/5_时间戳参数.JPG'),
+  'centeredWatermark': asset('/demo/8_居中样式.JPG'),
+  'centeredWatermark2': asset('/demo/7_居中样式2.JPG'),
+  'sidebarWatermark': asset('/demo/9_侧边栏样式.JPG'),
+  'personalText': asset('/demo/10_个性文字.jpg'),
 }
 
-function getTemplateImage(templateId: string): string | null {
-  return templateImages[templateId] || null
+function getTemplateImage(templateId: string): string | undefined {
+  return templateImages[templateId] || undefined
 }
 </script>

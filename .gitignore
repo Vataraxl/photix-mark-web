@@ -5,6 +5,10 @@
 .nitro
 .cache
 dist
+release
+
+# Build logs
+build-log.txt
 
 # Node dependencies
 node_modules

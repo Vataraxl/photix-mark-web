@@ -180,7 +180,7 @@ export class AlignmentProcessor extends ImageProcessor {
     }
 
     if (config.weights && Array.isArray(config.weights) && config.weights.length === 2) {
-      return config.weights
+      return config.weights as [number, number]
     }
 
     return undefined

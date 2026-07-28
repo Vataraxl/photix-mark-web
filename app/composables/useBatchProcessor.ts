@@ -1,3 +1,4 @@
+import { ref, readonly } from 'vue'
 import type { ProcessorStep } from '~/lib/processors/types'
 import type { ResponsiveProcessors } from '~/lib/templates/types'
 import { canvasToBlob } from '~/utils/canvas'

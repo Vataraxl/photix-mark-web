@@ -66,6 +66,16 @@ export interface TemplateUserOptions {
     opacity?: number
     position?: 'bottom-center' | 'top-center' | 'left-bottom' | 'right-bottom'
   }
+
+  /** 签名图片控制 */
+  signature?: {
+    enabled?: boolean
+    position?: 'bottom-right' | 'bottom-left' | 'bottom-center' | 'top-right' | 'top-left' | 'top-center' | 'center'
+    size?: number
+    opacity?: number
+    margin?: number
+    rotation?: number
+  }
 }
 
 /**

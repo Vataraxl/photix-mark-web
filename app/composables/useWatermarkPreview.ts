@@ -44,7 +44,7 @@ export function useWatermarkPreview() {
       // 限制缓存大小（最多50张，避免内存溢出）
       if (previewCache.value.size > 50) {
         const firstKey = previewCache.value.keys().next().value
-        previewCache.value.delete(firstKey)
+        if (firstKey) previewCache.value.delete(firstKey)
       }
 
       return dataUrl

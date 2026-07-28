@@ -21,6 +21,7 @@ import { ResizeProcessor } from './resize'
 import { CropProcessor } from './crop'
 import { FlexLayoutProcessor } from './flexLayout'
 import { PersonalTextOverlayProcessor } from './personalTextOverlay'
+import { SignatureOverlayProcessor } from './signatureOverlay'
 import { registerProcessor } from './registry'
 
 /**
@@ -42,6 +43,7 @@ export function initProcessors() {
   registerProcessor(CropProcessor)
   registerProcessor(FlexLayoutProcessor)
   registerProcessor(PersonalTextOverlayProcessor)
+  registerProcessor(SignatureOverlayProcessor)
 
   console.log('[Processors] All processors initialized')
 }

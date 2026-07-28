@@ -1,6 +1,7 @@
 import { ImageProcessor, type ProcessorContext } from './types'
 import { createCanvas, drawText, drawLogo, parseColor } from '~/utils/canvas'
 import { getLogoPath } from '~/utils/logoMapper'
+import { asset } from '~/utils/asset'
 import { formatDateTimeValue, formatExifValue, formatShutterValue } from '~/lib/editor/exif'
 
 /**
@@ -363,7 +364,7 @@ export class WatermarkProcessor extends ImageProcessor {
         }
 
         // 3. 使用系统默认Logo
-        return value ? getLogoPath(String(value)) : '/logos/default.png'
+        return value ? getLogoPath(String(value)) : asset('/logos/default.png')
       }
 
       // 处理 shutter 过滤器 - 将小数转为分数格式

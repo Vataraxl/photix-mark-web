@@ -1,14 +1,14 @@
 <template>
   <div class="space-y-3 sm:space-y-4">
-    <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100/80 p-3 shadow-sm sm:rounded-2xl sm:p-4">
+    <div class="rounded-xl border border-border bg-gradient-to-br from-card via-muted/50 to-muted/80 p-3 shadow-sm sm:rounded-2xl sm:p-4">
       <div class="flex flex-col items-start gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div>
-          <p class="text-[13px] font-semibold text-slate-900 sm:text-sm">模板参数</p>
-          <p class="mt-1 text-[11px] text-slate-500 sm:text-xs">只显示当前模板支持的配置项</p>
+          <p class="text-[13px] font-semibold text-foreground sm:text-sm">模板参数</p>
+          <p class="mt-1 text-[11px] text-muted-foreground sm:text-xs">只显示当前模板支持的配置项</p>
         </div>
         <button
           @click="resetAll"
-          class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 sm:px-3 sm:py-1.5 sm:text-xs"
+          class="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/60 hover:text-foreground sm:px-3 sm:py-1.5 sm:text-xs"
         >
           恢复默认
         </button>
@@ -324,6 +324,120 @@
       </div>
     </section>
 
+    <section v-if="hasSignatureConfig" class="config-card">
+      <div class="section-head">
+        <h3 class="section-title">签名图片</h3>
+        <button @click="resetSignature" class="reset-chip">重置本组</button>
+      </div>
+      <div class="space-y-2.5 sm:space-y-3">
+        <div v-if="hasSignatureImage" class="toggle-row">
+          <span class="field-label">启用签名</span>
+          <div class="flex items-center gap-2">
+            <button @click="resetField('signatureEnabled')" class="reset-chip">重置</button>
+            <button
+              @click="updateConfig('signatureEnabled', !localConfig.signatureEnabled)"
+              :class="toggleClass(localConfig.signatureEnabled)"
+            >
+              <span :class="toggleKnobClass(localConfig.signatureEnabled)" />
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="range-head">
+            <label class="field-label">位置</label>
+            <button @click="resetField('signaturePosition')" class="reset-chip">重置</button>
+          </div>
+          <div class="content-pills">
+            <button
+              v-for="option in signaturePositionOptions"
+              :key="option.value"
+              @click="updateConfig('signaturePosition', option.value)"
+              :class="pillClass(localConfig.signaturePosition === option.value)"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="range-head">
+            <label class="field-label">大小</label>
+            <div class="range-actions">
+              <span class="value-pill">{{ formatRangeValue(localConfig.signatureSize) }}</span>
+              <button @click="resetField('signatureSize')" class="reset-chip">重置</button>
+            </div>
+          </div>
+          <input
+            type="range"
+            min="0.02"
+            max="0.6"
+            step="0.01"
+            :value="localConfig.signatureSize"
+            @input="updateConfig('signatureSize', Number(($event.target as HTMLInputElement).value))"
+            class="slider-input"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <div class="range-head">
+            <label class="field-label">透明度</label>
+            <div class="range-actions">
+              <span class="value-pill">{{ formatOpacityValue(localConfig.signatureOpacity) }}</span>
+              <button @click="resetField('signatureOpacity')" class="reset-chip">重置</button>
+            </div>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            :value="localConfig.signatureOpacity"
+            @input="updateConfig('signatureOpacity', Number(($event.target as HTMLInputElement).value))"
+            class="slider-input"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <div class="range-head">
+            <label class="field-label">边距</label>
+            <div class="range-actions">
+              <span class="value-pill">{{ formatRangeValue(localConfig.signatureMargin) }}</span>
+              <button @click="resetField('signatureMargin')" class="reset-chip">重置</button>
+            </div>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="0.15"
+            step="0.001"
+            :value="localConfig.signatureMargin"
+            @input="updateConfig('signatureMargin', Number(($event.target as HTMLInputElement).value))"
+            class="slider-input"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <div class="range-head">
+            <label class="field-label">旋转角度</label>
+            <div class="range-actions">
+              <span class="value-pill">{{ localConfig.signatureRotation }}°</span>
+              <button @click="resetField('signatureRotation')" class="reset-chip">重置</button>
+            </div>
+          </div>
+          <input
+            type="range"
+            min="-45"
+            max="45"
+            step="1"
+            :value="localConfig.signatureRotation"
+            @input="updateConfig('signatureRotation', Number(($event.target as HTMLInputElement).value))"
+            class="slider-input"
+          />
+        </div>
+      </div>
+    </section>
+
     <section v-if="hasLogoConfig || hasAnyExifField" class="config-card">
       <div class="section-head">
         <h3 class="section-title">内容</h3>
@@ -402,11 +516,13 @@
 import { ref, watch, computed } from 'vue'
 import type { TemplateConfig } from '~/lib/templates/types'
 import { getTemplateDefaultConfig } from '~/lib/templates/userOptions'
+import ColorPickerField from '~/components/ColorPickerField.vue'
 
 const props = defineProps<{
   template: TemplateConfig
   modelValue: Record<string, any>
   exif?: Record<string, any>
+  hasSignatureImage?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -441,12 +557,25 @@ const hasShadowConfig = computed(() => props.template.userOptions.shadow !== und
 const hasBlurConfig = computed(() => props.template.userOptions.blur !== undefined)
 const hasLayoutConfig = computed(() => props.template.userOptions.layout !== undefined)
 const hasPersonalTextConfig = computed(() => props.template.userOptions.personalText !== undefined)
+const hasSignatureConfig = computed(() =>
+  props.template.userOptions.signature !== undefined || props.hasSignatureImage === true
+)
 
 const textPositionOptions = [
   { label: '下中', value: 'bottom-center' },
   { label: '上中', value: 'top-center' },
   { label: '左下', value: 'left-bottom' },
   { label: '右下', value: 'right-bottom' }
+]
+
+const signaturePositionOptions = [
+  { label: '右下', value: 'bottom-right' },
+  { label: '左下', value: 'bottom-left' },
+  { label: '下中', value: 'bottom-center' },
+  { label: '右上', value: 'top-right' },
+  { label: '左上', value: 'top-left' },
+  { label: '上中', value: 'top-center' },
+  { label: '居中', value: 'center' }
 ]
 
 const shadowColorInputValue = computed(() => {
@@ -559,6 +688,26 @@ function resetPersonalText() {
   pushConfig(nextValue)
 }
 
+function resetSignature() {
+  const nextValue = { ...localConfig.value }
+  const keys = [
+    'signatureEnabled',
+    'signaturePosition',
+    'signatureSize',
+    'signatureOpacity',
+    'signatureMargin',
+    'signatureRotation'
+  ]
+
+  for (const key of keys) {
+    if (key in defaults.value) {
+      nextValue[key] = defaults.value[key]
+    }
+  }
+
+  pushConfig(nextValue)
+}
+
 function formatRangeValue(value: number) {
   return Number(value || 0).toFixed(3)
 }
@@ -571,8 +720,8 @@ function pillClass(active: boolean) {
   return [
     'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all sm:px-3 sm:py-1.5 sm:text-xs',
     active
-      ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+      : 'border-border bg-card text-muted-foreground hover:border-primary/60 hover:text-foreground'
   ]
 }
 
@@ -580,8 +729,8 @@ function toggleClass(active: boolean) {
   return [
     'relative inline-flex h-5 w-9 items-center rounded-full border transition sm:h-6 sm:w-11',
     active
-      ? 'border-slate-900 bg-slate-900'
-      : 'border-slate-300 bg-slate-200'
+      ? 'border-primary bg-primary'
+      : 'border-border bg-muted'
   ]
 }
 
@@ -606,7 +755,7 @@ watch(() => props.modelValue, (value) => {
 
 <style scoped>
 .config-card {
-  @apply rounded-xl border border-slate-200 bg-white/95 p-3 shadow-sm shadow-slate-200/60 sm:rounded-2xl sm:p-4;
+  @apply rounded-xl border border-border bg-card p-3 shadow-sm sm:rounded-2xl sm:p-4;
 }
 
 .section-head {
@@ -614,19 +763,19 @@ watch(() => props.modelValue, (value) => {
 }
 
 .section-title {
-  @apply text-[13px] font-semibold text-slate-900 sm:text-sm;
+  @apply text-[13px] font-semibold text-foreground sm:text-sm;
 }
 
 .field-row {
-  @apply flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-2.5 py-2 sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5;
+  @apply flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-2.5 py-2 sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5;
 }
 
 .toggle-row {
-  @apply flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-2.5 py-2 sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-3;
+  @apply flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-2.5 py-2 sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-3;
 }
 
 .field-label {
-  @apply min-w-0 flex-1 text-[13px] font-medium text-slate-700 sm:flex-none sm:text-sm;
+  @apply min-w-0 flex-1 text-[13px] font-medium text-foreground sm:flex-none sm:text-sm;
 }
 
 .field-actions {
@@ -634,19 +783,19 @@ watch(() => props.modelValue, (value) => {
 }
 
 .reset-chip {
-  @apply rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium leading-none text-slate-500 transition hover:border-slate-300 hover:text-slate-900 sm:px-2.5 sm:text-xs;
+  @apply rounded-full border border-border bg-card px-2 py-1 text-[11px] font-medium leading-none text-muted-foreground transition hover:border-primary/60 hover:text-foreground sm:px-2.5 sm:text-xs;
 }
 
 .value-pill {
-  @apply rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium leading-none text-slate-600 sm:px-2.5 sm:text-xs;
+  @apply rounded-full bg-muted px-2 py-1 text-[11px] font-medium leading-none text-muted-foreground sm:px-2.5 sm:text-xs;
 }
 
 .slider-input {
-  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200;
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-muted;
 }
 
 .text-area-input {
-  @apply w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 sm:rounded-2xl sm:text-sm;
+  @apply w-full resize-none rounded-xl border border-border bg-card px-3 py-2 text-[13px] font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary sm:rounded-2xl sm:text-sm;
 }
 
 .range-head {
@@ -666,18 +815,16 @@ watch(() => props.modelValue, (value) => {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0f172a;
+  background: hsl(var(--primary));
   border: 2px solid white;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
 }
 
 .slider-input::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0f172a;
+  background: hsl(var(--primary));
   border: 2px solid white;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
 }
 
 @media (max-width: 640px) {

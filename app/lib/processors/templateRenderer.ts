@@ -1,4 +1,5 @@
 import { getLogoPath } from '~/utils/logoMapper'
+import { asset } from '~/utils/asset'
 import { formatDateTimeValue, formatShutterValue } from '~/lib/editor/exif'
 
 /**
@@ -38,7 +39,7 @@ export function renderTemplate(template: string, exif: Record<string, any>): str
     if (logoMatch) {
       const [, varName] = logoMatch
       const value = getNestedValue(exif, varName.trim())
-      return value ? getLogoPath(String(value)) : '/logos/default.png'
+      return value ? getLogoPath(String(value)) : asset('/logos/default.png')
     }
 
     // 处理 shutter 过滤器

@@ -12,5 +12,6 @@ export { centeredWatermark } from './centeredWatermark'
 export { sidebarWatermark } from './sidebarWatermark'
 export { centeredWatermark2 } from './centeredWatermark2'
 export { personalText } from './personalText'
+export { signature } from './signature'
 
 export * from './types'

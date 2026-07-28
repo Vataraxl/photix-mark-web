@@ -2,7 +2,7 @@
   <div class="h-full flex flex-col" style="box-sizing: border-box;">
     <!-- Main Image - flex-1 takes remaining space -->
     <div
-      class="relative flex items-center justify-center bg-gray rounded-lg overflow-hidden cursor-pointer"
+      class="relative flex items-center justify-center bg-muted rounded-lg overflow-hidden cursor-pointer"
       :style="{
         flex: files.length > 1 ? '1 1 0' : '1 1 auto',
         minHeight: 0
@@ -25,10 +25,10 @@
       />
       <!-- 初始加载状态 -->
       <div v-else class="flex flex-col items-center justify-center">
-        <svg class="animate-spin w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="animate-spin w-12 h-12 text-muted-foreground mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        <p class="text-gray-500">加载中...</p>
+        <p class="text-muted-foreground">加载中...</p>
       </div>
 
       <!-- EXIF 信息卡片 - 按钮悬浮在右上角 -->
@@ -314,13 +314,14 @@ import type { ImageState } from '~/lib/editor/types'
 const props = defineProps<{
   files: File[]
   currentIndex: number
-  processors?: any[]
+  processors?: any
   userConfig?: Record<string, any>
   previewUrls?: Map<File, string>
   customLogos?: Map<string, string>  // 自定义Logo配置
   imageStates?: Map<File, ImageState>
   exifCache?: Map<File, Record<string, any>>  // EXIF缓存
   currentExif?: Record<string, any>
+  selectedSignature?: string  // 当前选中的签名图片 data URL
 }>()
 
 const emit = defineEmits<{
@@ -506,12 +507,13 @@ const updateCurrentPreview = useDebounceFn(async () => {
     const exif = currentExif.value || props.exifCache?.get(currentFile) || {}
     const brand = exif?.Make?.trim()
 
-    // 构建包含自定义Logo的配置
+    // 构建包含自定义Logo和签名的配置
     const configWithLogos = {
       ...props.userConfig || {},
       customLogoUrl: brand && props.customLogos?.has(brand) ?
         props.customLogos.get(brand) : undefined,
-      customDefaultLogoUrl: props.customLogos?.get('')
+      customDefaultLogoUrl: props.customLogos?.get(''),
+      ...(props.selectedSignature ? { signatureImage: props.selectedSignature } : {})
     }
 
     const previewUrl = await generatePreview(
@@ -631,7 +633,7 @@ watch(() => props.currentIndex, () => {
 })
 
 // 监听配置变化 - 只清除当前图片的缓存
-watch([() => props.processors, () => props.userConfig, () => props.customLogos, () => props.currentExif], () => {
+watch([() => props.processors, () => props.userConfig, () => props.customLogos, () => props.currentExif, () => props.selectedSignature], () => {
   const currentFile = props.files[props.currentIndex]
   if (!currentFile) return
 
