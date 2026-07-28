@@ -1,5 +1,4 @@
-import { ref, computed } from 'vue'
-import type { TemplateConfig } from '~/lib/templates/types'
+import { ref } from 'vue'
 import { useImageProcessor } from './useImageProcessor'
 
 /**

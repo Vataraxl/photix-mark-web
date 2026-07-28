@@ -31,10 +31,17 @@ export default defineConfig({
     }
   },
 
+  esbuild: {
+    drop: ['console', 'debugger'],
+    legalComments: 'none'
+  },
+
   build: {
     outDir: 'dist',
     target: 'esnext',
     assetsDir: 'assets',
+    sourcemap: false,
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         format: 'iife',
